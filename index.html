@@ -37,11 +37,12 @@ iframe{width:100%;height:100%;border:0;background:#fff;border-radius:12px}#body 
 .modal canvas{width:100%;background:#fff;border-radius:10px;touch-action:none}.modal div div{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.modal button{padding:8px 16px;border-radius:10px;border:1px solid var(--ln)}.modal .p{background:var(--ac);color:var(--on)}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 18px;border-radius:20px;z-index:10}
 #body{touch-action:pan-x pan-y}.doc{font-size:calc(16px*var(--z,1))}#sh{font-size:calc(14px*var(--z,1))}pre.code{font-size:calc(13px*var(--z,1))}#body img.pic{max-width:none;width:calc(100%*var(--z,1))}
+.l{display:block}.l:before{counter-increment:n;content:counter(n);display:inline-block;width:3em;margin-right:12px;text-align:right;color:#6e7681;user-select:none}pre.code{counter-reset:n}.old{white-space:pre-wrap}
 </style></head><body data-tool="view">
 <main id="home"><button id="lang"></button>
 <div class="fan"><i style="--c:#d64545;--r:-16deg;--y:8px">PDF</i><i style="--c:#2b6cb0;--r:-8deg;--y:-2px">DOCX</i><i style="--c:#2f855a;--r:0deg;--y:-10px">XLSX</i><i style="--c:#dd6b20;--r:8deg;--y:-2px">HTML</i><i style="--c:#6b46c1;--r:16deg;--y:8px">PY</i></div>
 <h1>দেখো</h1><p id="sub"></p><button class="big" id="open"></button><p class="hint" id="hint"></p>
-<section class="about"><b>Dekho</b> v1.1 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
+<section class="about"><b>Dekho</b> v1.2 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
 <section id="view" hidden><header><button id="back">‹</button><b id="nm"></b><span id="acts"></span></header><div id="body"></div><nav id="tools" hidden></nav></section>
 <input type="file" id="f" hidden>
 <script src="libs/mammoth.browser.min.js"></script><script src="libs/xlsx.full.min.js"></script><script src="libs/pdf-lib.min.js"></script><script src="libs/highlight.min.js"></script>
@@ -49,7 +50,7 @@ iframe{width:100%;height:100%;border:0;background:#fff;border-radius:12px}#body 
 const $=s=>document.querySelector(s),B=$('#body'),A=$('#acts'),T=$('#tools'),L={
 bn:{sub:'যেকোনো ফাইল, এক জায়গায়',open:'ফাইল খুলুন',hint:'ফাইল ম্যানেজারে ফাইলে ট্যাপ করে “Open with → Dekho” বেছে নিলেও খুলবে।',lang:'English',copy:'সব কপি',code:'কোড',prev:'প্রিভিউ',save:'সেভ',v:'দেখুন',hl:'হাইলাইট',nt:'মন্তব্য',sg:'সই',er:'ইরেজার',ask:'মন্তব্য লিখুন',bad:'এই ফাইলটি খোলা যায়নি',dev:'ডেভেলপার',ok:'ঠিক আছে',clr:'মুছুন',draw:'এখানে সই করুন',cp:'কপি হয়েছে'},
 en:{sub:'Every file, one place',open:'Open a file',hint:'You can also tap a file in your file manager and choose “Open with → Dekho”.',lang:'বাংলা',copy:'Copy all',code:'Code',prev:'Preview',save:'Save',v:'View',hl:'Highlight',nt:'Note',sg:'Sign',er:'Erase',ask:'Write a note',bad:'This file could not be opened',dev:'Developer',ok:'OK',clr:'Clear',draw:'Sign here',cp:'Copied'}};
-let lg=localStorage.lang||'bn',cur,D,lib,ann,del,sig,pdfBytes,z=1,P,asp,io;const t=k=>L[lg][k];
+let lg=localStorage.lang||'bn',cur,D,lib,ann,del,sig,pdfBytes,z=1,P,asp,io;const asps={};const t=k=>L[lg][k];
 function ui(){document.documentElement.lang=lg;['sub','open','hint','lang'].forEach(k=>$('#'+k).textContent=t(k));$('#dev').textContent=t('dev')}ui();
 $('#lang').onclick=()=>{lg=lg=='bn'?'en':'bn';localStorage.lang=lg;ui()};
 $('#open').onclick=()=>$('#f').click();
@@ -61,28 +62,37 @@ const btn=(s,f,c='a')=>{const b=document.createElement('button');b.className=c;b
 const copy=s=>navigator.clipboard.writeText(s).then(()=>toast(t('cp')));
 const ab=u=>u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength);
 async function openFile(n,u){const x=(n.split('.').pop()||'').toLowerCase();$('#home').hidden=true;$('#view').hidden=false;$('#nm').textContent=n;B.innerHTML='';A.innerHTML='';T.hidden=true;document.body.dataset.tool='view';cur={n,u};D=null;z=1;B.style.setProperty('--z',1);
-try{if(x=='pdf')await pdf(u);else if(x=='docx')await docx(u);else if(/^(xlsx|xls|csv|ods)$/.test(x))sheet(u);else if(/^(png|jpe?g|gif|webp|bmp|svg)$/.test(x))img(u,x);else if(x=='doc')throw 0;else txt(u,x);A.append(btn('−',()=>zoom(.8)),btn('+',()=>zoom(1.25)))}catch(e){console.error(e);B.innerHTML='<p class="err">'+t('bad')+'</p>'}}
+try{if(x=='pdf')await pdf(u);else if(x=='docx')await docx(u);else if(/^(xlsx|xls|csv|ods)$/.test(x))sheet(u);else if(/^(png|jpe?g|gif|webp|bmp|svg)$/.test(x))img(u,x);else if(x=='doc')await olddoc(u);else txt(u,x);A.append(btn('−',()=>zoom(.8)),btn('+',()=>zoom(1.25)))}catch(e){console.error(e);B.innerHTML='<p class="err">'+t('bad')+'</p>'}}
 async function docx(u){const r=await mammoth.convertToHtml({arrayBuffer:ab(u)});B.innerHTML='<article class="doc">'+r.value+'</article>'}
 function sheet(u){const w=XLSX.read(u,{type:'array'}),tb=document.createElement('div'),sh=document.createElement('div');tb.className='tabs';sh.id='sh';
 w.SheetNames.forEach(s=>{const b=btn(s,()=>{tb.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sh.innerHTML=XLSX.utils.sheet_to_html(w.Sheets[s],{header:'',footer:''})},'');tb.append(b)});B.append(tb,sh);tb.firstChild.click()}
 function img(u,x){const i=new Image();i.className='pic';i.src=URL.createObjectURL(new Blob([u],{type:x=='svg'?'image/svg+xml':'image/'+x}));B.append(i)}
+const lines=h=>{const st=[];return h.split('\n').map(l=>{const o=st.join('');for(const m of l.matchAll(/<span[^>]*>|<\/span>/g))m[0][1]=='/'?st.pop():st.push(m[0]);return '<span class="l">'+o+l+'</span>'.repeat(st.length+1)}).join('')};
+async function olddoc(u){const f=XLSX.CFB.find(XLSX.CFB.read(u,{type:'buffer'}),'/WordDocument');if(!f)throw 0;const b=Uint8Array.from(f.content),dv=new DataView(b.buffer),a=dv.getUint32(0x18,true),e=Math.min(dv.getUint32(0x1C,true),b.length),g=a<e?b.slice(a,e):b,
+n=new TextDecoder('windows-1252').decode(g),w=new TextDecoder('utf-16le').decode(g.slice(0,g.length&~1)),bad=x=>(x.match(/[\u0000-\u0008\u000e-\u001f\ufffd]/g)||[]).length/(x.length||1);
+const d=document.createElement('article');d.className='doc old';d.textContent=(bad(n)<.05?n:w).replace(/\r/g,'\n').replace(/\u0007/g,'\t').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/g,'');B.append(d)}
 function txt(u,x){const s=new TextDecoder().decode(u),p=document.createElement('pre');p.className='code';
-if(s.length<3e5&&hljs.getLanguage(x))p.innerHTML=hljs.highlight(s,{language:x}).value;else if(s.length<3e5)p.innerHTML=hljs.highlightAuto(s).value;else p.textContent=s;B.append(p);
+p.innerHTML=lines(s.length<3e5?(hljs.getLanguage(x)?hljs.highlight(s,{language:x}).value:hljs.highlightAuto(s).value):s.replace(/&/g,'&amp;').replace(/</g,'&lt;'));B.append(p);
 A.append(btn(t('copy'),()=>copy(s)));
 if(/^html?$/.test(x)){let on=0;const f=document.createElement('iframe');f.sandbox='allow-scripts';f.srcdoc=s;const b=btn(t('prev'),()=>{on=!on;b.textContent=on?t('code'):t('prev');B.replaceChildren(on?f:p)});A.prepend(b)}}
-function layout(){const r=B.scrollTop/(B.scrollHeight||1),W=(B.clientWidth-16)*z;io&&io.disconnect();B.innerHTML='';P=document.createElement('div');B.append(P);
-io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.r){e.target.r=1;draw(e.target)}}),{root:B,rootMargin:'800px'});
-for(let i=0;i<D.numPages;i++){const c=document.createElement('div');c.className='pg';c.dataset.i=i;c.style.cssText=`width:${W}px;height:${W*asp}px`;c.classList.toggle('gone',del.has(i));P.append(c);io.observe(c)}B.scrollTop=r*B.scrollHeight}
-function zoom(f){z=Math.min(4,Math.max(.5,z*f));D?layout():B.style.setProperty('--z',z)}
+function build(){B.innerHTML='';P=document.createElement('div');B.append(P);
+io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){if(!c.r){c.r=1;draw(c)}}else if(c.r){c.r=0;c.k++;c.c?.remove();c.c=null}}),{root:B,rootMargin:'400px'});
+const W=(B.clientWidth-16)*z;for(let i=0;i<D.numPages;i++){const c=document.createElement('div');c.className='pg';c.dataset.i=i;c.k=0;c.style.cssText=`width:${W}px;height:${W*asp}px`;P.append(c);io.observe(c)}}
+function anchor(cx,cy){const b=B.getBoundingClientRect();let m=1e9,o=null;for(const c of P.children){const r=c.getBoundingClientRect(),d=cy<r.top?r.top-cy:cy>r.bottom?cy-r.bottom:0;if(d<m){m=d;o={i:+c.dataset.i,fy:Math.min(1,Math.max(0,(cy-r.top)/r.height)),fx:Math.min(1,Math.max(0,(cx-r.left)/r.width)),x:cx-b.left,y:cy-b.top}}}return o}
+function setZoom(n,a){n=Math.min(4,Math.max(.5,n));if(!D){z=n;B.style.setProperty('--z',z);return}
+z=n;P.style.cssText='';const W=(B.clientWidth-16)*z;[...P.children].forEach(c=>{c.style.width=W+'px';c.style.height=W*(asps[c.dataset.i]||asp)+'px'});
+if(a){const c=P.children[a.i],r=c.getBoundingClientRect(),b=B.getBoundingClientRect();B.scrollTop+=r.top+a.fy*r.height-(b.top+a.y);B.scrollLeft+=r.left+a.fx*r.width-(b.left+a.x)}
+[...P.children].forEach(c=>{if(c.r)draw(c)})}
+function zoom(f){const b=B.getBoundingClientRect();setZoom(z*f,D?anchor(b.left+b.width/2,b.top+b.height/2):null)}
 async function pdf(u){pdfBytes=u;ann={};del=new Set();lib=await import('./libs/pdf.min.js');lib.GlobalWorkerOptions.workerSrc='libs/pdf.worker.min.js';D=await lib.getDocument({data:u.slice()}).promise;
-const p1=await D.getPage(1),v=p1.getViewport({scale:1});asp=v.height/v.width;layout();
+const p1=await D.getPage(1),v=p1.getViewport({scale:1});asp=v.height/v.width;build();
 A.append(btn(t('save'),save));T.hidden=false;T.innerHTML='';[['view','v'],['hl','hl'],['nt','nt'],['sg','sg'],['er','er']].forEach(([k,l])=>{const b=btn(t(l),()=>{document.body.dataset.tool=k;T.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')},'');if(k=='view')b.classList.add('on');T.append(b)})}
-async function draw(c){const p=await D.getPage(+c.dataset.i+1),dpr=Math.min(devicePixelRatio,2)/(z>2?2:1),w=(B.clientWidth-16)*z,s=w/p.getViewport({scale:1}).width,v=p.getViewport({scale:s}),v2=p.getViewport({scale:s*dpr});
-c.style.height=v.height+'px';const cv=document.createElement('canvas');cv.width=v2.width;cv.height=v2.height;c.append(cv);await p.render({canvasContext:cv.getContext('2d'),viewport:v2}).promise;
-const tl=document.createElement('div');tl.className='textLayer';tl.style.setProperty('--total-scale-factor',s);tl.style.setProperty('--scale-factor',s);c.append(tl);
+async function draw(c){const k=++c.k,i=+c.dataset.i,p=await D.getPage(i+1),w=(B.clientWidth-16)*z,s=w/p.getViewport({scale:1}).width,v=p.getViewport({scale:s});let q=Math.min(devicePixelRatio,2);const A2=v.width*q*v.height*q;if(A2>1.6e7)q*=Math.sqrt(1.6e7/A2);const v2=p.getViewport({scale:s*q});
+asps[i]=v.height/v.width;c.style.height=v.height+'px';const cv=document.createElement('canvas');cv.width=v2.width;cv.height=v2.height;await p.render({canvasContext:cv.getContext('2d'),viewport:v2}).promise;if(k!=c.k)return;
+c.c?c.c.replaceWith(cv):c.prepend(cv);c.c=cv;
+const tl=c.tl||(c.tl=c.appendChild(Object.assign(document.createElement('div'),{className:'textLayer'})));tl.innerHTML='';tl.style.setProperty('--total-scale-factor',s);tl.style.setProperty('--scale-factor',s);
 new lib.TextLayer({textContentSource:p.streamTextContent(),container:tl,viewport:v}).render();
-const o=c.ov=document.createElement('div');o.className='ov';c.append(o);
-const x=btn('🗑',()=>{const i=+c.dataset.i;del.has(i)?del.delete(i):del.add(i);c.classList.toggle('gone',del.has(i))},'dp');c.append(x);evts(c);paint(c)}
+if(!c.ov){const o=c.ov=document.createElement('div');o.className='ov';c.append(o);c.append(btn('🗑',()=>{del.has(i)?del.delete(i):del.add(i);c.classList.toggle('gone',del.has(i))},'dp'));evts(c)}paint(c)}
 function evts(c){const o=c.ov,i=+c.dataset.i;let a=null;const pt=e=>{const b=o.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
 o.onpointerdown=async e=>{const k=document.body.dataset.tool;if(e.target!==o)return;const[x,y]=pt(e);
 if(k=='hl'){a={t:'h',x,y,w:0,h:0};(ann[i]??=[]).push(a);o.setPointerCapture(e.pointerId)}
@@ -106,9 +116,13 @@ else{const m=await d.embedPng(a.t=='s'?a.d:noteImg(a.s)),w=a.t=='s'?a.w*W:m.widt
 [...del].sort((a,b)=>b-a).forEach(i=>d.removePage(i));const o=await d.save();
 let s='';for(let i=0;i<o.length;i+=32768)s+=String.fromCharCode.apply(null,o.subarray(i,i+32768));const n=cur.n.replace(/\.pdf$/i,'')+'-dekho.pdf',C=Capacitor.Plugins;
 const r=await C.Filesystem.writeFile({path:n,data:btoa(s),directory:'CACHE'});await C.Share.share({title:n,url:r.uri})}catch(e){console.error(e);toast(t('bad'))}}
-let p0=0,z0=1,nz=1;const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-B.addEventListener('touchmove',e=>{if(e.touches.length!=2||document.body.dataset.tool!='view')return;if(!p0){p0=dist(e);z0=z}e.preventDefault();nz=Math.min(4,Math.max(.5,z0*dist(e)/p0));
-if(D)P.style.cssText='transform-origin:0 0;transform:scale('+nz/z+')';else{z=nz;B.style.setProperty('--z',z)}},{passive:false});
-B.addEventListener('touchend',e=>{if(p0&&e.touches.length<2){p0=0;if(D){z=nz;layout()}}});
+let p0=0,z0=1,nz=1,pa=null,po=[0,0];const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+B.addEventListener('touchmove',e=>{if(e.touches.length!=2||document.body.dataset.tool!='view')return;const cx=(e.touches[0].clientX+e.touches[1].clientX)/2,cy=(e.touches[0].clientY+e.touches[1].clientY)/2;
+if(!p0){p0=dist(e);z0=z;if(D){pa=anchor(cx,cy);const r=P.getBoundingClientRect();po=[cx-r.left,cy-r.top]}}
+e.preventDefault();nz=Math.min(4,Math.max(.5,z0*dist(e)/p0));
+if(D)P.style.cssText='transform-origin:'+po[0]+'px '+po[1]+'px;transform:scale('+nz/z+')';else{z=nz;B.style.setProperty('--z',z)}},{passive:false});
+B.addEventListener('touchend',e=>{if(p0&&e.touches.length<2){p0=0;if(D)setZoom(nz,pa)}});
+window.dekhoPull=()=>{const N=window.DekhoNative;if(!N)return;const n=N.name();if(!n)return;const d=N.take();n=='?'?toast(t('bad')):dekhoOpen(n,d)};
+dekhoPull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dekhoPull()});
 const AP=window.Capacitor?.Plugins?.App;AP?.addListener('backButton',()=>{const m=document.querySelector('.modal');if(m)m.remove();else if(!$('#view').hidden)$('#back').click();else AP.exitApp()});
 </script></body></html>
