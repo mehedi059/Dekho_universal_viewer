@@ -51,8 +51,9 @@ jobs:
           python3 - <<'PY'
           p='android/app/src/main/AndroidManifest.xml'
           s=open(p).read()
-          mimes=['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-excel','application/json','application/xml','application/javascript','text/*','image/*']
-          f='<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content"/><data android:scheme="file"/>'+''.join('<data android:mimeType="%s"/>'%m for m in mimes)+'</intent-filter>'
+          d='<data android:scheme="content"/><data android:scheme="file"/>'
+          h='<action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/>'
+          f='<intent-filter>'+h+d+'<data android:mimeType="*/*"/></intent-filter><intent-filter>'+h+d+'</intent-filter>'
           s=s.replace('</activity>',f+'</activity>',1)
           open(p,'w').write(s)
           PY
