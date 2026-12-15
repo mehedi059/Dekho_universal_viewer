@@ -42,7 +42,7 @@ iframe{width:100%;height:100%;border:0;background:#fff;border-radius:12px}#body 
 <main id="home"><button id="lang"></button>
 <div class="fan"><i style="--c:#d64545;--r:-16deg;--y:8px">PDF</i><i style="--c:#2b6cb0;--r:-8deg;--y:-2px">DOCX</i><i style="--c:#2f855a;--r:0deg;--y:-10px">XLSX</i><i style="--c:#dd6b20;--r:8deg;--y:-2px">HTML</i><i style="--c:#6b46c1;--r:16deg;--y:8px">PY</i></div>
 <h1>দেখো</h1><p id="sub"></p><button class="big" id="open"></button><p class="hint" id="hint"></p>
-<section class="about"><b>Dekho</b> v1.3 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
+<section class="about"><b>Dekho</b> v1.4 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
 <section id="view" hidden><header><button id="back">‹</button><b id="nm"></b><span id="acts"></span></header><div id="body"></div><nav id="tools" hidden></nav></section>
 <input type="file" id="f" hidden>
 <script src="libs/mammoth.browser.min.js"></script><script src="libs/xlsx.full.min.js"></script><script src="libs/pdf-lib.min.js"></script><script src="libs/highlight.min.js"></script>
@@ -79,11 +79,12 @@ function build(){B.innerHTML='';P=document.createElement('div');B.append(P);
 io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting){if(!c.r){c.r=1;draw(c)}}else if(c.r){c.r=0;c.k++;c.c?.remove();c.c=null}}),{root:B,rootMargin:'400px'});
 const W=(B.clientWidth-16)*z;for(let i=0;i<D.numPages;i++){const c=document.createElement('div');c.className='pg';c.dataset.i=i;c.k=0;c.style.cssText=`width:${W}px;height:${W*asp}px`;P.append(c);io.observe(c)}}
 function anchor(cx,cy){const b=B.getBoundingClientRect();let m=1e9,o=null;for(const c of P.children){const r=c.getBoundingClientRect(),d=cy<r.top?r.top-cy:cy>r.bottom?cy-r.bottom:0;if(d<m){m=d;o={i:+c.dataset.i,fy:Math.min(1,Math.max(0,(cy-r.top)/r.height)),fx:Math.min(1,Math.max(0,(cx-r.left)/r.width)),x:cx-b.left,y:cy-b.top}}}return o}
-function setZoom(n,a){n=Math.min(4,Math.max(.5,n));if(!D){z=n;B.style.setProperty('--z',z);return}
+function fa(cx,cy){const b=B.getBoundingClientRect();return{fx:(B.scrollLeft+cx-b.left)/B.scrollWidth,fy:(B.scrollTop+cy-b.top)/B.scrollHeight,x:cx-b.left,y:cy-b.top}}
+function setZoom(n,a){n=Math.min(4,Math.max(.5,n));if(!D){z=n;B.style.setProperty('--z',z);if(a){B.scrollLeft=a.fx*B.scrollWidth-a.x;B.scrollTop=a.fy*B.scrollHeight-a.y}return}
 z=n;P.style.cssText='';const W=(B.clientWidth-16)*z;[...P.children].forEach(c=>{c.style.width=W+'px';c.style.height=W*(asps[c.dataset.i]||asp)+'px'});
 if(a){const c=P.children[a.i],r=c.getBoundingClientRect(),b=B.getBoundingClientRect();B.scrollTop+=r.top+a.fy*r.height-(b.top+a.y);B.scrollLeft+=r.left+a.fx*r.width-(b.left+a.x)}
 [...P.children].forEach(c=>{if(c.r)draw(c)})}
-function zoom(f){const b=B.getBoundingClientRect();setZoom(z*f,D?anchor(b.left+b.width/2,b.top+b.height/2):null)}
+function zoom(f){const b=B.getBoundingClientRect();const cx=b.left+b.width/2,cy=b.top+b.height/2;setZoom(z*f,D?anchor(cx,cy):fa(cx,cy))}
 async function pdf(u){pdfBytes=u;ann={};del=new Set();lib=await import('./libs/pdf.min.js');lib.GlobalWorkerOptions.workerSrc='libs/pdf.worker.min.js';D=await lib.getDocument({data:u.slice()}).promise;
 const p1=await D.getPage(1),v=p1.getViewport({scale:1});asp=v.height/v.width;build();
 A.append(btn(t('save'),save));T.hidden=false;T.innerHTML='';[['view','v'],['hl','hl'],['nt','nt'],['sg','sg'],['er','er']].forEach(([k,l])=>{const b=btn(t(l),()=>{document.body.dataset.tool=k;T.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')},'');if(k=='view')b.classList.add('on');T.append(b)})}
@@ -118,9 +119,9 @@ let s='';for(let i=0;i<o.length;i+=32768)s+=String.fromCharCode.apply(null,o.sub
 const r=await C.Filesystem.writeFile({path:n,data:btoa(s),directory:'CACHE'});await C.Share.share({title:n,url:r.uri})}catch(e){console.error(e);toast(t('bad'))}}
 let p0=0,z0=1,nz=1,pa=null,po=[0,0];const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
 B.addEventListener('touchmove',e=>{if(e.touches.length!=2||document.body.dataset.tool!='view')return;const cx=(e.touches[0].clientX+e.touches[1].clientX)/2,cy=(e.touches[0].clientY+e.touches[1].clientY)/2;
-if(!p0){p0=dist(e);z0=z;if(D){pa=anchor(cx,cy);const r=P.getBoundingClientRect();po=[cx-r.left,cy-r.top]}}
+if(!p0){p0=dist(e);z0=z;if(D){pa=anchor(cx,cy);const r=P.getBoundingClientRect();po=[cx-r.left,cy-r.top]}else pa=fa(cx,cy)}
 e.preventDefault();nz=Math.min(4,Math.max(.5,z0*dist(e)/p0));
-if(D)P.style.cssText='transform-origin:'+po[0]+'px '+po[1]+'px;transform:scale('+nz/z+')';else{z=nz;B.style.setProperty('--z',z)}},{passive:false});
+if(D)P.style.cssText='transform-origin:'+po[0]+'px '+po[1]+'px;transform:scale('+nz/z+')';else{z=nz;B.style.setProperty('--z',z);const b=B.getBoundingClientRect();B.scrollLeft=pa.fx*B.scrollWidth-(cx-b.left);B.scrollTop=pa.fy*B.scrollHeight-(cy-b.top)}},{passive:false});
 B.addEventListener('touchend',e=>{if(p0&&e.touches.length<2){p0=0;if(D)setZoom(nz,pa)}});
 window.dekhoMsg=k=>toast(t(k));
 async function checkUpdate(){try{const N=window.DekhoNative;if(!N||!N.version)return;const r=await fetch('https://api.github.com/repos/__REPO__/releases/latest');if(!r.ok)return;const j=await r.json(),v=parseInt((j.tag_name||'').replace(/\D/g,'')),a=(j.assets||[]).find(x=>x.name.endsWith('.apk'));
