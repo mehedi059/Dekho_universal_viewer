@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,6 +28,7 @@ jobs:
         run: |
           mkdir -p www/libs www/fonts
           cp index.html www/
+          sed -i "s|__REPO__|${GITHUB_REPOSITORY}|" www/index.html
           cp node_modules/pdfjs-dist/build/pdf.min.mjs www/libs/pdf.min.js
           cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs www/libs/pdf.worker.min.js
           cp node_modules/mammoth/mammoth.browser.min.js www/libs/
@@ -44,7 +48,7 @@ jobs:
           cp icon-only.png icon-foreground.png icon-background.png assets/
           npx @capacitor/assets generate --android
 
-      - name: Enable "Open with" for files
+      - name: Enable "Open with" and updates
         run: |
           D=android/app/src/main/java/com/mehedi/dekho
           mkdir -p $D && cp MainActivity.java $D/MainActivity.java
@@ -55,15 +59,36 @@ jobs:
           h='<action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/>'
           f='<intent-filter>'+h+d+'<data android:mimeType="*/*"/></intent-filter><intent-filter>'+h+d+'</intent-filter>'
           s=s.replace('</activity>',f+'</activity>',1)
+          s=s.replace('<application','<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/><application',1)
           open(p,'w').write(s)
           PY
 
-      - name: Sync and build
+      - name: Set version (increases every build)
+        run: |
+          sed -E -i "s/versionCode[ =]+[0-9]+/versionCode ${{ github.run_number }}/; s/versionName[ =]+\"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Build release APK
         run: |
           npx cap sync android
-          cd android && ./gradlew assembleDebug
+          cd android && ./gradlew assembleRelease
+
+      - name: Sign APK
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > ks.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks ks.jks --ks-pass env:KS_PASS --ks-key-alias dekho --out Dekho.apk aligned.apk
+          rm ks.jks
 
       - uses: actions/upload-artifact@v7
         with:
           name: Dekho-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: Dekho.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" Dekho.apk --title "Dekho v${{ github.run_number }}" --notes "Automatic build ${{ github.run_number }}"
