@@ -42,14 +42,14 @@ iframe{width:100%;height:100%;border:0;background:#fff;border-radius:12px}#body 
 <main id="home"><button id="lang"></button>
 <div class="fan"><i style="--c:#d64545;--r:-16deg;--y:8px">PDF</i><i style="--c:#2b6cb0;--r:-8deg;--y:-2px">DOCX</i><i style="--c:#2f855a;--r:0deg;--y:-10px">XLSX</i><i style="--c:#dd6b20;--r:8deg;--y:-2px">HTML</i><i style="--c:#6b46c1;--r:16deg;--y:8px">PY</i></div>
 <h1>দেখো</h1><p id="sub"></p><button class="big" id="open"></button><p class="hint" id="hint"></p>
-<section class="about"><b>Dekho</b> v1.2 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
+<section class="about"><b>Dekho</b> v1.3 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
 <section id="view" hidden><header><button id="back">‹</button><b id="nm"></b><span id="acts"></span></header><div id="body"></div><nav id="tools" hidden></nav></section>
 <input type="file" id="f" hidden>
 <script src="libs/mammoth.browser.min.js"></script><script src="libs/xlsx.full.min.js"></script><script src="libs/pdf-lib.min.js"></script><script src="libs/highlight.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),B=$('#body'),A=$('#acts'),T=$('#tools'),L={
-bn:{sub:'যেকোনো ফাইল, এক জায়গায়',open:'ফাইল খুলুন',hint:'ফাইল ম্যানেজারে ফাইলে ট্যাপ করে “Open with → Dekho” বেছে নিলেও খুলবে।',lang:'English',copy:'সব কপি',code:'কোড',prev:'প্রিভিউ',save:'সেভ',v:'দেখুন',hl:'হাইলাইট',nt:'মন্তব্য',sg:'সই',er:'ইরেজার',ask:'মন্তব্য লিখুন',bad:'এই ফাইলটি খোলা যায়নি',dev:'ডেভেলপার',ok:'ঠিক আছে',clr:'মুছুন',draw:'এখানে সই করুন',cp:'কপি হয়েছে'},
-en:{sub:'Every file, one place',open:'Open a file',hint:'You can also tap a file in your file manager and choose “Open with → Dekho”.',lang:'বাংলা',copy:'Copy all',code:'Code',prev:'Preview',save:'Save',v:'View',hl:'Highlight',nt:'Note',sg:'Sign',er:'Erase',ask:'Write a note',bad:'This file could not be opened',dev:'Developer',ok:'OK',clr:'Clear',draw:'Sign here',cp:'Copied'}};
+bn:{sub:'যেকোনো ফাইল, এক জায়গায়',open:'ফাইল খুলুন',hint:'ফাইল ম্যানেজারে ফাইলে ট্যাপ করে “Open with → Dekho” বেছে নিলেও খুলবে।',lang:'English',copy:'সব কপি',code:'কোড',prev:'প্রিভিউ',save:'সেভ',v:'দেখুন',hl:'হাইলাইট',nt:'মন্তব্য',sg:'সই',er:'ইরেজার',ask:'মন্তব্য লিখুন',bad:'এই ফাইলটি খোলা যায়নি',dev:'ডেভেলপার',ok:'ঠিক আছে',clr:'মুছুন',draw:'এখানে সই করুন',cp:'কপি হয়েছে',upd:'নতুন ভার্সন পাওয়া গেছে। এখন আপডেট করবেন?',perm:'অনুমতি দিয়ে ফিরে এসে আবার আপডেট করুন',dl:'ডাউনলোড হচ্ছে…'},
+en:{sub:'Every file, one place',open:'Open a file',hint:'You can also tap a file in your file manager and choose “Open with → Dekho”.',lang:'বাংলা',copy:'Copy all',code:'Code',prev:'Preview',save:'Save',v:'View',hl:'Highlight',nt:'Note',sg:'Sign',er:'Erase',ask:'Write a note',bad:'This file could not be opened',dev:'Developer',ok:'OK',clr:'Clear',draw:'Sign here',cp:'Copied',upd:'A new version is available. Update now?',perm:'Allow the permission, come back and update again',dl:'Downloading…'}};
 let lg=localStorage.lang||'bn',cur,D,lib,ann,del,sig,pdfBytes,z=1,P,asp,io;const asps={};const t=k=>L[lg][k];
 function ui(){document.documentElement.lang=lg;['sub','open','hint','lang'].forEach(k=>$('#'+k).textContent=t(k));$('#dev').textContent=t('dev')}ui();
 $('#lang').onclick=()=>{lg=lg=='bn'?'en':'bn';localStorage.lang=lg;ui()};
@@ -122,7 +122,10 @@ if(!p0){p0=dist(e);z0=z;if(D){pa=anchor(cx,cy);const r=P.getBoundingClientRect()
 e.preventDefault();nz=Math.min(4,Math.max(.5,z0*dist(e)/p0));
 if(D)P.style.cssText='transform-origin:'+po[0]+'px '+po[1]+'px;transform:scale('+nz/z+')';else{z=nz;B.style.setProperty('--z',z)}},{passive:false});
 B.addEventListener('touchend',e=>{if(p0&&e.touches.length<2){p0=0;if(D)setZoom(nz,pa)}});
+window.dekhoMsg=k=>toast(t(k));
+async function checkUpdate(){try{const N=window.DekhoNative;if(!N||!N.version)return;const r=await fetch('https://api.github.com/repos/__REPO__/releases/latest');if(!r.ok)return;const j=await r.json(),v=parseInt((j.tag_name||'').replace(/\D/g,'')),a=(j.assets||[]).find(x=>x.name.endsWith('.apk'));
+if(v>N.version()&&a&&confirm(t('upd')+' (v'+v+')')){const s=N.install(a.browser_download_url);toast(t(s=='perm'?'perm':'dl'))}}catch(e){}}
 window.dekhoPull=()=>{const N=window.DekhoNative;if(!N)return;const n=N.name();if(!n)return;const d=N.take();n=='?'?toast(t('bad')):dekhoOpen(n,d)};
-dekhoPull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dekhoPull()});
+dekhoPull();checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dekhoPull()});
 const AP=window.Capacitor?.Plugins?.App;AP?.addListener('backButton',()=>{const m=document.querySelector('.modal');if(m)m.remove();else if(!$('#view').hidden)$('#back').click();else AP.exitApp()});
 </script></body></html>
