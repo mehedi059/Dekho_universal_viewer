@@ -38,11 +38,12 @@ iframe{width:100%;height:100%;border:0;background:#fff;border-radius:12px}#body 
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 18px;border-radius:20px;z-index:10}
 #body{touch-action:pan-x pan-y}.doc{font-size:calc(16px*var(--z,1))}#sh{font-size:calc(14px*var(--z,1))}pre.code{font-size:calc(13px*var(--z,1))}#body img.pic{max-width:none;width:calc(100%*var(--z,1))}
 .l{display:block}.l:before{counter-increment:n;content:counter(n);display:inline-block;width:3em;margin-right:12px;text-align:right;color:#6e7681;user-select:none}pre.code{counter-reset:n}.old{white-space:pre-wrap}
+pre.code,#sh{overflow:visible;width:max-content;min-width:100%}
 </style></head><body data-tool="view">
 <main id="home"><button id="lang"></button>
 <div class="fan"><i style="--c:#d64545;--r:-16deg;--y:8px">PDF</i><i style="--c:#2b6cb0;--r:-8deg;--y:-2px">DOCX</i><i style="--c:#2f855a;--r:0deg;--y:-10px">XLSX</i><i style="--c:#dd6b20;--r:8deg;--y:-2px">HTML</i><i style="--c:#6b46c1;--r:16deg;--y:8px">PY</i></div>
 <h1>দেখো</h1><p id="sub"></p><button class="big" id="open"></button><p class="hint" id="hint"></p>
-<section class="about"><b>Dekho</b> v1.4 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
+<section class="about"><b>Dekho</b> v1.5 · MIT<br><span id="dev"></span>: Md. Mehedi Hasan<br><a href="mailto:mehedisub59@gmail.com">mehedisub59@gmail.com</a> · <a href="https://facebook.com/mehedi.am" target="_blank">Facebook</a> · <a href="https://github.com/mehedi059" target="_blank">GitHub</a></section></main>
 <section id="view" hidden><header><button id="back">‹</button><b id="nm"></b><span id="acts"></span></header><div id="body"></div><nav id="tools" hidden></nav></section>
 <input type="file" id="f" hidden>
 <script src="libs/mammoth.browser.min.js"></script><script src="libs/xlsx.full.min.js"></script><script src="libs/pdf-lib.min.js"></script><script src="libs/highlight.min.js"></script>
